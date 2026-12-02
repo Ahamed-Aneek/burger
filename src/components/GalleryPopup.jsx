@@ -5,7 +5,7 @@ export default function GalleryPopup() {
         <button className="gpclose" id="gpClose"><i className="fas fa-times"></i></button>
         <img id="gpImg" alt="" />
         <div className="gpcap">
-          <h5 id="gpTitle"></h5>
+          <h5 id="gpTitle">Gallery</h5>
           <p id="gpDesc"></p>
         </div>
         <div className="gpnav">

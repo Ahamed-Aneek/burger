@@ -35,7 +35,7 @@ export default function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg" id="nav">
       <div className="container">
-        <a className="navbar-brand" href="#">
+        <a className="navbar-brand" href="#hero">
           <div className="blogo">
             <div className="bico"><i className="fas fa-utensils"></i></div>
             <div>

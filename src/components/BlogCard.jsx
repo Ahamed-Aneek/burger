@@ -8,12 +8,12 @@ export default function BlogCard({ img, day, month, tag, title, author, comments
         </div>
         <div className="blbody">
           <div className="bltag">{tag}</div>
-          <div className="bltit"><a href="#">{title}</a></div>
+          <div className="bltit"><a href="#blog">{title}</a></div>
           <div className="blmeta">
             <span><i className="fas fa-user"></i>{author}</span>
             <span><i className="fas fa-comment"></i>{comments} Comments</span>
           </div>
-          <a href="#" className="blmore">Read More <i className="fas fa-arrow-right"></i></a>
+          <a href="#blog" className="blmore">Read More <i className="fas fa-arrow-right"></i></a>
         </div>
       </div>
     </div>

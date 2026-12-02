@@ -34,11 +34,11 @@ export default function Footer() {
               We bring the world's finest flavors together in a fast, friendly, and affordable experience. Every meal crafted with love.
             </p>
             <div className="fsoc">
-              <a href="#"><i className="fab fa-facebook-f"></i></a>
-              <a href="#"><i className="fab fa-instagram"></i></a>
-              <a href="#"><i className="fab fa-twitter"></i></a>
-              <a href="#"><i className="fab fa-youtube"></i></a>
-              <a href="#"><i className="fab fa-tiktok"></i></a>
+              <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook"><i className="fab fa-facebook-f"></i></a>
+              <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><i className="fab fa-instagram"></i></a>
+              <a href="https://twitter.com" target="_blank" rel="noreferrer" aria-label="Twitter"><i className="fab fa-twitter"></i></a>
+              <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube"><i className="fab fa-youtube"></i></a>
+              <a href="https://tiktok.com" target="_blank" rel="noreferrer" aria-label="TikTok"><i className="fab fa-tiktok"></i></a>
             </div>
           </div>
           <FooterLinks title="Quick Links" links={quickLinks} />
@@ -62,9 +62,9 @@ export default function Footer() {
               <a target="_blank" rel="noreferrer" className="mx-0 fw-bold text-success" href="https://themewagon.com">ThemeWagon</a>
             </p>
             <div>
-              <a href="#">Privacy Policy</a>
-              <a href="#">Terms</a>
-              <a href="#">Cookies</a>
+              <a href="#contact-section">Privacy Policy</a>
+              <a href="#contact-section">Terms</a>
+              <a href="#contact-section">Cookies</a>
             </div>
           </div>
         </div>

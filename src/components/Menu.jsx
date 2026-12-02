@@ -1309,7 +1309,7 @@ return e.category===vals.catRef.current || (vals.catRef.current==='All' && e)
           ))}
         </div>
         <div className="text-center mt-5">
-          <a href="#" className="btn-red"><i className="fas fa-th-large"></i>View Full Menu</a>
+          <a href="#menu" className="btn-red"><i className="fas fa-th-large"></i>View Full Menu</a>
         </div>
       </div>
     </section>
