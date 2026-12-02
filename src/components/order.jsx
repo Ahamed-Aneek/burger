@@ -1,66 +1,85 @@
 import SectionHeader from './SectionHeader'
 import FormField from './FormField'
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import { Context } from '../App'
-import emailjs from '@emailjs/browser'
+import { isEmailJsConfigured, sendCheckoutEmail } from '../services/emailService'
+import { saveOrderToBackend } from '../services/orderService'
 
 const methods = [
-  { icon: 'fa-motorcycle', label: 'Delivery', hint: '30–40 min', active: true },
-  { icon: 'fa-store', label: 'Pickup', hint: '15–20 min', active: false },
+  { icon: 'fa-motorcycle', label: 'Delivery', hint: '30–40 min' },
+  { icon: 'fa-store', label: 'Pickup', hint: '15–20 min' },
 ]
 
-const cart = [
-  {
-    img: '/img/menu/1.jpg',
-    title: 'Classic Smash Burger',
-    meta: 'Extra cheddar · No pickles',
-    qty: 2,
-    price: '$14.99',
-  },
-  {
-    img: '/img/menu/2.jpg',
-    title: 'Margherita Royale',
-    meta: 'Medium · Extra basil',
-    qty: 1,
-    price: '$19.99',
-  },
-  {
-    img: '/img/menu/5.jpg',
-    title: 'Nutella Lava Cake',
-    meta: 'With vanilla ice cream',
-    qty: 1,
-    price: '$8.99',
-  },
-]
-
-const totals = [
-  { label: 'Subtotal', value: '$58.96' },
-  { label: 'Delivery', value: '$3.50' },
-  { label: 'Tax', value: '$4.72' },
-]
+const DELIVERY_FEE = 3.5
+const TAX_RATE = 0.08
 
 export default function Order() {
-  const vals=useContext(Context)
-  const subTotal=vals.state.productCart.length>0 ? vals.state.productCart.map(e=>e.qty*Number.parseFloat(e.price.slice(1))).reduce((acc,curr)=>acc+curr):0
-  console.log(subTotal)
+  const vals = useContext(Context)
+  const [orderMethod, setOrderMethod] = useState('Delivery')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [status, setStatus] = useState(null)
+
+  const cartItems = vals.state.productCart
+  const subTotal = cartItems.reduce(
+    (acc, item) => acc + item.qty * (Number.parseFloat(item.price.slice(1)) || 0),
+    0
+  )
+  const deliveryFee = cartItems.length > 0 && orderMethod === 'Delivery' ? DELIVERY_FEE : 0
+  const tax = cartItems.length > 0 ? +(subTotal * TAX_RATE).toFixed(2) : 0
+  const total = +(subTotal + deliveryFee + tax).toFixed(2)
+
   const handleSubmit = async (event) => {
     event.preventDefault()
-    const form = event.currentTarget
-    const { REACT_APP_EMAILJS_SERVICE_ID, REACT_APP_EMAILJS_TEMPLATE_ID, REACT_APP_EMAILJS_PUBLIC_KEY } = process.env
-    if (!REACT_APP_EMAILJS_SERVICE_ID || !REACT_APP_EMAILJS_TEMPLATE_ID || !REACT_APP_EMAILJS_PUBLIC_KEY) {
-      window.alert('Order email is not configured yet. Please contact us directly.')
+    setStatus(null)
+
+    if (cartItems.length === 0) {
+      setStatus({
+        type: 'error',
+        message: 'Your bag is empty. Please add items from the menu before placing an order.',
+      })
       return
     }
 
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const customerName = String(formData.get('customer_name') || '').trim()
+
+    setIsSubmitting(true)
     try {
-      await emailjs.sendForm(REACT_APP_EMAILJS_SERVICE_ID, REACT_APP_EMAILJS_TEMPLATE_ID, form, {
-        publicKey: REACT_APP_EMAILJS_PUBLIC_KEY,
+      await saveOrderToBackend({
+        customerName,
+        items: cartItems,
       })
-      window.alert('Your order has been sent. Thank you!')
+
+      if (isEmailJsConfigured()) {
+        await sendCheckoutEmail({
+          customerName,
+          customerEmail: String(formData.get('customer_email') || '').trim(),
+          customerPhone: String(formData.get('customer_phone') || '').trim(),
+          deliveryAddress: String(formData.get('delivery_address') || '').trim(),
+          notes: String(formData.get('notes') || '').trim(),
+          orderType: orderMethod,
+          items: cartItems,
+          subtotal: subTotal,
+          deliveryFee,
+          tax,
+          total,
+        })
+      }
+      setStatus({
+        type: 'success',
+        message: 'Your order has been sent! We will confirm shortly.',
+      })
       form.reset()
+      vals.dispatch({ type: 'delete', payload: [] })
     } catch (error) {
-      console.error('EmailJS order submission failed:', error)
-      window.alert('We could not send your order. Please try again.')
+      console.error('Order submission failed:', error)
+      setStatus({
+        type: 'error',
+        message: error.message || 'We could not send your order. Please try again.',
+      })
+    } finally {
+      setIsSubmitting(false)
     }
   }
   return (
@@ -73,21 +92,27 @@ export default function Order() {
         />
 
         <div className="o-methods" role="tablist" aria-label="Order type">
-          {methods.map((method) => (
-            <button
-              key={method.label}
-              type="button"
-              className={`o-method${method.active ? ' active' : ''}`}
-            >
-              <span className="o-method-icon">
-                <i className={`fas ${method.icon}`} aria-hidden="true"></i>
-              </span>
-              <span>
-                <strong>{method.label}</strong>
-                <small>{method.hint}</small>
-              </span>
-            </button>
-          ))}
+          {methods.map((method) => {
+            const isActive = orderMethod === method.label
+            return (
+              <button
+                key={method.label}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`o-method${isActive ? ' active' : ''}`}
+                onClick={() => setOrderMethod(method.label)}
+              >
+                <span className="o-method-icon">
+                  <i className={`fas ${method.icon}`} aria-hidden="true"></i>
+                </span>
+                <span>
+                  <strong>{method.label}</strong>
+                  <small>{method.hint}</small>
+                </span>
+              </button>
+            )
+          })}
         </div>
 
         <div className="row g-4 align-items-start">
@@ -146,10 +171,10 @@ export default function Order() {
                   <FormField label="Email *" name="customer_email" type="email" placeholder="you@example.com" required />
                   <FormField label="Phone *" name="customer_phone" type="tel" placeholder="+1 (800) 000-0000" required />
                   <FormField
-                    label="Delivery Address *"
+                    label={orderMethod === 'Delivery' ? 'Delivery Address *' : 'Delivery Address (Optional for Pickup)'}
                     name="delivery_address"
                     placeholder="42 Flavor Street, Apt 4"
-                    required
+                    required={orderMethod === 'Delivery'}
                     col="col-12"
                   />
                   <FormField
@@ -160,29 +185,49 @@ export default function Order() {
                     col="col-12"
                   />
                 </div>
-                <input type="hidden" name="to_email" value="aneekahamed58@gmail.com" readOnly />
-                <input type="hidden" name="order_items" value={vals.state.productCart.map((item) => `${item.title} x ${item.qty}`).join(', ') || 'No items in cart'} readOnly />
-                <input type="hidden" name="order_details" value={vals.state.productCart.map((item) => `${item.title} x ${item.qty} — $${(Number.parseFloat(item.price.slice(1)) * item.qty).toFixed(2)}`).join('\n') || 'No items in cart'} readOnly />
                 <ul className="o-totals">
                   <li>
-                    <span>subtotal</span>
-                    <span>${subTotal}</span>
+                    <span>Subtotal</span>
+                    <span>${subTotal.toFixed(2)}</span>
                   </li>
-                  {totals.slice(1).map((row) => (
-                    <li key={row.label}>
-                      <span>{row.label}</span>
-                      <span>{row.value}</span>
-                    </li>
-                  ))}
+                  <li>
+                    <span>Delivery</span>
+                    <span>${deliveryFee.toFixed(2)}</span>
+                  </li>
+                  <li>
+                    <span>Tax</span>
+                    <span>${tax.toFixed(2)}</span>
+                  </li>
                   <li className="o-total">
                     <span>Total</span>
-                    <span>${subTotal>0 ? subTotal+3.5+4.72:0}</span>
+                    <span>${total.toFixed(2)}</span>
                   </li>
                 </ul>
-                <button className="btn-red w-100 justify-content-center" type="submit">
-                  <i className="fas fa-shopping-bag" aria-hidden="true"></i>
-                  Place Order
+                <button
+                  className="btn-red w-100 justify-content-center"
+                  type="submit"
+                  disabled={isSubmitting}
+                >
+                  <i className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-shopping-bag'}`} aria-hidden="true"></i>
+                  {isSubmitting ? 'Sending Order...' : 'Place Order'}
                 </button>
+                {status && (
+                  <div
+                    role="status"
+                    style={{
+                      marginTop: '12px',
+                      padding: '12px 14px',
+                      borderRadius: '10px',
+                      fontSize: '0.88rem',
+                      fontWeight: 600,
+                      textAlign: 'center',
+                      background: status.type === 'success' ? 'rgba(45, 106, 79, 0.1)' : 'rgba(214, 40, 40, 0.1)',
+                      color: status.type === 'success' ? 'var(--green)' : 'var(--primary)',
+                    }}
+                  >
+                    {status.message}
+                  </div>
+                )}
                 <p className="o-pay-note">
                   <i className="fas fa-lock" aria-hidden="true"></i>
                   Pay on delivery or at pickup. Card checkout coming soon.
