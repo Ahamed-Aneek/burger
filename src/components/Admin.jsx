@@ -637,18 +637,18 @@ export default function Admin() {
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>
                   Menu Items ({filteredItems.length})
                 </h3>
-                <div className="d-flex gap-2">
+                <div className="d-flex flex-wrap gap-2 w-100 w-md-auto" style={{ maxWidth: '380px' }}>
                   <input
                     type="text"
-                    className="fctrl"
-                    style={{ width: '200px', padding: '8px 12px' }}
+                    className="fctrl flex-grow-1"
+                    style={{ minWidth: '140px', padding: '8px 12px' }}
                     placeholder="Search items..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                   <select
                     className="fctrl"
-                    style={{ width: '140px', padding: '8px 12px' }}
+                    style={{ width: '130px', padding: '8px 12px' }}
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
                   >

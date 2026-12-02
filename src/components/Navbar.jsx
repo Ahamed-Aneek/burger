@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import { Context } from '../App'
 
 const links = [
@@ -14,13 +14,16 @@ const links = [
 
 export default function Navbar() {
   const { state, dispatch } = useContext(Context)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const openLoginPage = () => {
+    setMenuOpen(false)
     window.location.hash = '#login'
     dispatch({ type: 'set_page', payload: 'login' })
   }
 
   const openAdminPage = () => {
+    setMenuOpen(false)
     window.location.hash = '#admin'
     dispatch({ type: 'set_page', payload: 'admin' })
   }
@@ -28,6 +31,7 @@ export default function Navbar() {
   const isAdmin = state.user?.user_name?.toLowerCase() === 'admin'
 
   const handleLogout = () => {
+    setMenuOpen(false)
     localStorage.removeItem('sarab_user')
     dispatch({ type: 'set_user', payload: null })
   }
@@ -47,21 +51,29 @@ export default function Navbar() {
         <button
           className="navbar-toggler border-0"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navmenu"
+          aria-controls="navmenu"
+          aria-expanded={menuOpen}
+          aria-label="Toggle navigation"
+          onClick={() => setMenuOpen((prev) => !prev)}
         >
-          <i className="fas fa-bars" style={{ color: 'var(--primary)', fontSize: '1.35rem' }}></i>
+          <i className={`fas ${menuOpen ? 'fa-times' : 'fa-bars'}`} style={{ color: 'var(--primary)', fontSize: '1.35rem' }}></i>
         </button>
-        <div className="collapse navbar-collapse" id="navmenu">
+        <div className={`collapse navbar-collapse${menuOpen ? ' show' : ''}`} id="navmenu">
           <ul className="navbar-nav mx-auto">
             {links.map((l) => (
               <li className="nav-item" key={l.href}>
-                <a className={`nav-link${l.active ? ' active' : ''}`} href={l.href}>{l.label}</a>
+                <a
+                  className={`nav-link${l.active ? ' active' : ''}`}
+                  href={l.href}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {l.label}
+                </a>
               </li>
             ))}
           </ul>
-          <div className="d-flex align-items-center gap-1">
-            <button id="navSearchBtn" title="Search"><i className="fas fa-search"></i></button>
+          <div className="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
+            <button id="navSearchBtn" title="Search" onClick={() => setMenuOpen(false)}><i className="fas fa-search"></i></button>
             {isAdmin && (
               <button
                 type="button"
@@ -90,7 +102,7 @@ export default function Navbar() {
                 <i className="fas fa-sign-in-alt me-1"></i>Login
               </button>
             )}
-            <a href="#order" className="nav-link nav-cta"><i className="fas fa-shopping-bag me-1"></i>Order Now</a>
+            <a href="#order" className="nav-link nav-cta" onClick={() => setMenuOpen(false)}><i className="fas fa-shopping-bag me-1"></i>Order Now</a>
           </div>
         </div>
       </div>
