@@ -43,20 +43,26 @@ export default function Order() {
     const form = event.currentTarget
     const formData = new FormData(form)
     const customerName = String(formData.get('customer_name') || '').trim()
+    const customerEmail = String(formData.get('customer_email') || '').trim()
+    const deliveryAddress = String(formData.get('delivery_address') || '').trim()
 
     setIsSubmitting(true)
     try {
       await saveOrderToBackend({
         customerName,
+        customerEmail,
+        deliveryAddress,
+        orderType: orderMethod,
         items: cartItems,
+        total,
       })
 
       if (isEmailJsConfigured()) {
         await sendCheckoutEmail({
           customerName,
-          customerEmail: String(formData.get('customer_email') || '').trim(),
+          customerEmail,
           customerPhone: String(formData.get('customer_phone') || '').trim(),
-          deliveryAddress: String(formData.get('delivery_address') || '').trim(),
+          deliveryAddress,
           notes: String(formData.get('notes') || '').trim(),
           orderType: orderMethod,
           items: cartItems,
